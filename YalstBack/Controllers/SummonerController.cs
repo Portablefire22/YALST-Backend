@@ -124,12 +124,20 @@ public class SummonerController : Controller
         
         var point = new SKPoint(pfpSize + 50, 100);
 
+        var fontSize = 80;
         var font = new SKFont()
         {
-            Size = 80
+            Size = fontSize
         };
 
         var name = summoner.GameName;
+        var dist = font.MeasureText($"{name}#{summoner.TagLine}");
+        while (dist + point.X > 1100)
+        {
+            font.Size -= 1;
+            dist = font.MeasureText($"{name}#{summoner.TagLine}");
+        }
+        
         canvas.DrawText(name, point, font, pain);
         var x = font.MeasureText(name);
         canvas.DrawText($"#{summoner.TagLine}", point with {X = point.X + x}, font, grayedPaint);
