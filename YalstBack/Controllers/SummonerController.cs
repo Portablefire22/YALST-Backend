@@ -144,7 +144,20 @@ public class SummonerController : Controller
 
 
         font.Size = 60;
-        var rankModel = summoner.GetRank();
+        RankDto? rankModel = null;
+        var history = await _riotClient.GetRankedHistory(summoner);
+        history.TryGetValue("RANKED_SOLO_5x5", out var solo);
+        history.TryGetValue("RANKED_FLEX_SR", out var flex);
+
+        RankDto? s = null;
+        RankDto? f = null;
+
+        if (solo?.Length > 0) s = solo[0];
+        if (flex?.Length > 0) f = flex[0];
+        
+        rankModel = RankDto.HighestRank(s, f);
+        
+        
         var rankedString = "";
         if (rankModel == null)
         {

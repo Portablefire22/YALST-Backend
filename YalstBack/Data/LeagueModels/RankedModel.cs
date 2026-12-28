@@ -83,21 +83,7 @@ public class RankedModel
         return tier;
     }
     
-    public string AsString()
-    {
-        var str = TierString();
 
-        if (Tier is not Tier.Master or Tier.Grandmaster or Tier.Challenger)
-        {
-            str += $" {Rank}";
-        }
-        
-        str += $" {LeaguePoints} LP";
-        
-        if (QueueType == "RANKED_FLEX_SR") str += " (Flex)";
-
-        return str;
-    }
 }
 
 public class QueueType
