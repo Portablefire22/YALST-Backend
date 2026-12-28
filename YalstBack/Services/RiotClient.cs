@@ -2,7 +2,6 @@
 using System.Net;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Migrations.Operations;
 using YalstBack.Data;
 using YalstBack.Data.Dtos;
 using YalstBack.Data.LeagueModels;
@@ -34,6 +33,9 @@ public class RiotClient
    // Technically this should be by region, but fuck timezones
    // July 29th 05:00 UTC 
    private const long CurrentSeasonTimestamp = 1785301200000;
+  
+   // 2027 = 1799211600000
+   
    
    private Task QueueProcessing { get; set; }
 
@@ -520,12 +522,13 @@ public class RiotClient
    {
       var resp = await GetAsync($"https://{summoner.Region}.{ApiUrl}/lol/league/v4/entries/by-puuid/{summoner.Puuid}");
       if (resp is not {IsSuccessStatusCode: true}) return [];
-
+      
       var entries =
          await JsonSerializer.DeserializeAsync<LeagueEntryDto[]>(await resp.Content.ReadAsStreamAsync(),
             _jsonSerializerOptions);
       if (entries == null) return [];
 
+      Logger.LogInformation($"Ranks for {summoner.Puuid}");
       await using var db = await _scopeFactory.CreateDbContextAsync();
       var models = new List<RankedModel>();
       foreach (var entry in entries)

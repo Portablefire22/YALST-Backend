@@ -16,6 +16,8 @@
           <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
         <PackageReference Include="Microting.EntityFrameworkCore.MySql" Version="10.0.11" />
+        <PackageReference Include="SkiaSharp" Version="4.159.0" />
+        <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="4.159.0" />
     </ItemGroup>
 
     <ItemGroup>

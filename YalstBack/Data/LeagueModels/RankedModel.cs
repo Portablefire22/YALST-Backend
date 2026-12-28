@@ -47,6 +47,21 @@ public class RankedModel
 
     public RankDto ToDto()
     {
+        var tier = TierString();
+        return new RankDto()
+        {
+            Rank = RankToInt(Rank),
+            LeaguePoints = LeaguePoints,
+            Wins = Wins,
+            Losses = Losses,
+            Tier = tier,
+            QueueType = QueueType,
+            Time = Time
+        };
+    }
+
+    public string TierString()
+    {
         string tier = Tier switch
         {
             Tier.Iron => "Iron",
@@ -65,17 +80,23 @@ public class RankedModel
             Tier.Legend => "Legend",
             _ => throw new ArgumentOutOfRangeException()
         };
+        return tier;
+    }
+    
+    public string AsString()
+    {
+        var str = TierString();
 
-        return new RankDto()
+        if (Tier is not Tier.Master or Tier.Grandmaster or Tier.Challenger)
         {
-            Rank = RankToInt(Rank),
-            LeaguePoints = LeaguePoints,
-            Wins = Wins,
-            Losses = Losses,
-            Tier = tier,
-            QueueType = QueueType,
-            Time = Time
-        };
+            str += $" {Rank}";
+        }
+        
+        str += $" {LeaguePoints} LP";
+        
+        if (QueueType == "RANKED_FLEX_SR") str += " (Flex)";
+
+        return str;
     }
 }
 
