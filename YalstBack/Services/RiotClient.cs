@@ -544,6 +544,11 @@ public class RiotClient
             Wins = entry.Wins,
             Time = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
          };
+
+         if (db.SummonerRanks.Any(x => x.Summoner == model.Summoner && x.Wins == model.Wins
+                                                                    && x.Losses == model.Losses &&
+                                                                    x.LeaguePoints == model.LeaguePoints &&
+                                                                    x.Time >= CurrentSeasonTimestamp)) continue;
          models.Add(model);
          db.Summoners.Attach(summoner);
       }
@@ -804,11 +809,11 @@ public class RiotClient
       return match;
    }
    
-   public async Task<Dictionary<string, RankDto[]>> GetRankedHistory(SummonerModel summonerModel, int count = 10)
+   public async Task<Dictionary<string, RankDto[]>> GetRankedHistory(SummonerModel summonerModel, int count = 1000)
    {
       await using var db = await _scopeFactory.CreateDbContextAsync();
       var history = db.SummonerRanks.Include(x => x.Summoner)
-         .Where(x => x.Summoner == summonerModel);
+         .Where(x => x.Summoner == summonerModel && x.Time >= CurrentSeasonTimestamp);
 
       var soloHistory = history.Where(x => x.QueueType == QueueType.RankedSolo)
          .OrderByDescending(x => x.Time).Take(count);
